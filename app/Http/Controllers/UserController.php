@@ -9,23 +9,37 @@ use Illuminate\View\View;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\RedirectResponse;
 
+/*
+ * Controlador de Usuarios.
+ * Gestión de usuarios por parte de los administradores.
+ * Permite listar, crear, editar y eliminar usuarios.
+ * Gestiona la asignación de roles (admin, advanced, user).
+ */
 class UserController extends Controller
 {
 
+    /*
+     * Constructor.
+     * Aplica el Middleware 'AdminMiddleware'.
+     * Esto asegura que SOLO los administradores pueden acceder a CUALQUIER método de este controlador.
+     */
     function __construct() {
         $this->middleware(AdminMiddleware::class);
     }
 
-    /**
-     * Display a listing of the resource.
+    /*
+     * Listado de usuarios.
+     * return: View (user.index) con todos los usuarios.
      */
     public function index(): View
     {
         return view('user.index', ['users' => User::all()]);
     }
 
-    /**
-     * Show the form for creating a new resource.
+    /*
+     * Muestra formulario para crear usuario.
+     * Envía la lista de roles disponibles ('user', 'advanced', 'admin') a la vista.
+     * return: View (user.create)
      */
     public function create(): View
     {
@@ -33,25 +47,38 @@ class UserController extends Controller
         return view('user.create', ['rols' => $rols]);
     }
 
-    /**
-     * Store a newly created resource in storage.
+    /*
+     * Almacena un nuevo usuario.
+     * Valida email único y rol correcto.
+     * La contraseña se encripta automáticamente en el Modelo User (casts).
+     * return: RedirectResponse
      */
     public function store(Request $request): RedirectResponse {
-        $user = new User($request->all());
+        $validated = $request->validate([
+            'name'      => 'required|string|max:255',
+            'email'     => 'required|string|email|max:255|unique:users',
+            'password'  => 'required|string|min:4', 
+            'rol'       => 'required|in:user,admin,advanced', // Solo roles permitidos
+        ]);
+
+        $user = new User($validated);
         $user->save();
-        return redirect()->route('user.index');
+        return redirect()->route('user.index')->with('mensajeTexto', 'Usuario creado correctamente.');
     }
 
-    /**
-     * Display the specified resource.
+    /*
+     * Muestra detalle de un usuario.
+     * return: View (user.show)
      */
     public function show(User $user): View
     {
         return view('user.show', ['user' => $user]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
+    /*
+     * Muestra formulario para editar usuario existente.
+     * Permite al admin cambiar nombre, email, password y ROL.
+     * return: View (user.edit)
      */
     public function edit(User $user): View
     {
@@ -62,18 +89,47 @@ class UserController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
+    /*
+     * Actualiza un usuario.
+     * Maneja validación de email único ignorando al propio usuario.
+     * Actualiza password solo si se ha rellenado el campo.
+     * return: RedirectResponse
      */
     public function update(Request $request, User $user): RedirectResponse
     {
-        $user->fill($request->all());
+        $rules = [
+            'name'      => 'required|string|max:255',
+            'email'     => 'required|string|email|max:255|unique:users,email,' . $user->id, // Ignora su propio ID
+            'rol'       => 'required|in:user,admin,advanced',
+        ];
+
+        // Solo validamos password si el campo no está vacío
+        if($request->filled('password')) {
+            $rules['password'] = 'string|min:4';
+        }
+
+        $validated = $request->validate($rules);
+
+        $user->fill($validated);
+
+        // Arreglo para actualizar estado de verificación desde el admin
+        if($request->has('verified')) {
+            // Si marcan el checkbox y no estaba verificado, lo verificamos
+            if($user->email_verified_at == null) {
+                $user->email_verified_at = now();
+            }
+        } else {
+            // Si desmarcan el checkbox, quitamos la verificación
+            $user->email_verified_at = null;
+        }
+
         $user->save();
-        return redirect()->route('user.index');
+        return redirect()->route('user.index')->with('mensajeTexto', 'Usuario actualizado correctamente.');
     }
 
-    /**
-     * Remove the specified resource from storage.
+    /*
+     * Elimina un usuario.
+     * return: RedirectResponse
      */
     public function destroy(User $user): RedirectResponse
     {

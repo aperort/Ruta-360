@@ -8,32 +8,31 @@ use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
+/*
+ * Controlador de Registro.
+ * Gestiona el alta de nuevos usuarios en el sistema.
+ * Utiliza el Trait 'RegistersUsers' para la lógica base.
+ */
 class RegisterController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
     | Register Controller
     |--------------------------------------------------------------------------
-    |
-    | This controller handles the registration of new users as well as their
-    | validation and creation. By default this controller uses a trait to
-    | provide this functionality without requiring any additional code.
-    |
+    | Valida y crea nuevos usuarios.
     */
 
     use RegistersUsers;
 
     /**
-     * Where to redirect users after registration.
-     *
+     * Ruta de redirección tras un registro exitoso (autologin).
      * @var string
      */
     protected $redirectTo = '/home';
 
     /**
-     * Create a new controller instance.
-     *
-     * @return void
+     * Constructor.
+     * Aplica middleware 'guest' para asegurar que solo visitantes (no logueados) puedan registrarse.
      */
     public function __construct()
     {
@@ -41,7 +40,7 @@ class RegisterController extends Controller
     }
 
     /**
-     * Get a validator for an incoming registration request.
+     * Validador de los datos de registro entrantes.
      *
      * @param  array  $data
      * @return \Illuminate\Contracts\Validation\Validator
@@ -56,7 +55,7 @@ class RegisterController extends Controller
     }
 
     /**
-     * Create a new user instance after a valid registration.
+     * Crea la nueva instancia de usuario tras una validación exitosa.
      *
      * @param  array  $data
      * @return \App\Models\User
@@ -66,6 +65,8 @@ class RegisterController extends Controller
         return User::create([
             'name' => $data['name'],
             'email' => $data['email'],
+            // Hash::make encripta la contraseña.
+            // Aunque el Modelo User ya tenga un cast 'hashed', lo mantenemos explícito aquí por claridad.
             'password' => Hash::make($data['password']),
         ]);
     }

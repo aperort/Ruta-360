@@ -1,5 +1,5 @@
 @extends('main.main')
 
 @section('tipopelo')
-{{ $pelo->name }}
+{{ $tipo->nombre }}
 @endsection

@@ -2,11 +2,11 @@
 
 namespace App\Http\Requests;
 
-class PeinadoEditRequest extends PeinadoCreateRequest {
+class PaqueteEditRequest extends PaqueteCreateRequest {
 
     function rules(): array {
         $array = parent::rules();
-        $array['name'] = 'unique:peinado,name,' . $this->peinado->id;
+        $array['titulo'] = 'unique:paquete,titulo,' . $this->paquete->id;
         return $array;
     }
 }

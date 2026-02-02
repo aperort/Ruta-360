@@ -5,32 +5,34 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 
+/*
+ * Controlador de Inicio de Sesión (Login).
+ * Gestiona la autenticación de usuarios y la redirección tras entrar.
+ * Utiliza el Trait 'AuthenticatesUsers' de Laravel que contiene toda la lógica compleja.
+ */
 class LoginController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
     | Login Controller
     |--------------------------------------------------------------------------
-    |
-    | This controller handles authenticating users for the application and
-    | redirecting them to your home screen. The controller uses a trait
-    | to conveniently provide its functionality to your applications.
-    |
+    | Hereda la funcionalidad del Trait AuthenticatesUsers.
+    | Solo necesitamos configurar a dónde redirigir y el middleware.
     */
 
     use AuthenticatesUsers;
 
     /**
-     * Where to redirect users after login.
-     *
+     * Ruta de redirección tras un login exitoso.
      * @var string
      */
     protected $redirectTo = '/home';
 
     /**
-     * Create a new controller instance.
-     *
-     * @return void
+     * Constructor.
+     * Configura el middleware.
+     * - 'guest': Solo accesible para NO logueados (excepto el método logout).
+     * - 'auth': El método logout requiere estar logueado para poder salir.
      */
     public function __construct()
     {
