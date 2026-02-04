@@ -92,7 +92,8 @@ class UserController extends Controller
     /*
      * Actualiza un usuario.
      * Maneja validación de email único ignorando al propio usuario.
-     * Actualiza password solo si se ha rellenado el campo.
+     * Actualiza password solo si se ha rellenado el campo. Si no se rellena, se mantiene 
+     * la contraseña anterior.
      * return: RedirectResponse
      */
     public function update(Request $request, User $user): RedirectResponse
